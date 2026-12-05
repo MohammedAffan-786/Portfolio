@@ -25,7 +25,7 @@ export function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
     document.body.style.overflow = "hidden";
     window.__lenis?.stop();
 
-    const duration = 1250; // ms for smooth left-to-right fill
+    const duration = 3000; // ms for smooth 3-second left-to-right fill
     const startTime = performance.now();
     let frameId: number;
     let finishTimer: ReturnType<typeof setTimeout>;
