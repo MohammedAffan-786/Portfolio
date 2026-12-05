@@ -15,7 +15,7 @@ export function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
     document.body.style.overflow = "hidden";
     window.__lenis?.stop();
 
-    const duration = 4000; // ms for steady, uniform 4-second left-to-right fill
+    const duration = 2000; // ms for steady, uniform 2-second left-to-right fill
     const startTime = performance.now();
     let frameId: number;
     let finishTimer: ReturnType<typeof setTimeout>;
