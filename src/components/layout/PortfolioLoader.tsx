@@ -12,20 +12,10 @@ export function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReducedMotion) {
-      setProgress(100);
-      const quickTimer = setTimeout(() => {
-        setIsVisible(false);
-        onComplete?.();
-      }, 150);
-      return () => clearTimeout(quickTimer);
-    }
-
     document.body.style.overflow = "hidden";
     window.__lenis?.stop();
 
-    const duration = 4000; // ms for steady 4-second left-to-right fill
+    const duration = 4000; // ms for steady, uniform 4-second left-to-right fill
     const startTime = performance.now();
     let frameId: number;
     let finishTimer: ReturnType<typeof setTimeout>;
@@ -33,9 +23,7 @@ export function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const t = Math.min(elapsed / duration, 1);
-      // Smooth ease-in-out so the left-to-right fill stays steady across all 4 seconds
-      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      setProgress(Math.round(eased * 100));
+      setProgress(Math.round(t * 100));
 
       if (t < 1) {
         frameId = requestAnimationFrame(tick);
@@ -45,7 +33,7 @@ export function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
           document.body.style.overflow = "unset";
           window.__lenis?.start();
           onComplete?.();
-        }, 220);
+        }, 250);
       }
     };
 
