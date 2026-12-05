@@ -25,7 +25,7 @@ export function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
     document.body.style.overflow = "hidden";
     window.__lenis?.stop();
 
-    const duration = 3000; // ms for smooth 3-second left-to-right fill
+    const duration = 4000; // ms for steady 4-second left-to-right fill
     const startTime = performance.now();
     let frameId: number;
     let finishTimer: ReturnType<typeof setTimeout>;
@@ -33,8 +33,8 @@ export function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const t = Math.min(elapsed / duration, 1);
-      // Cubic ease-out for natural acceleration & smooth finish
-      const eased = 1 - Math.pow(1 - t, 3);
+      // Smooth ease-in-out so the left-to-right fill stays steady across all 4 seconds
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       setProgress(Math.round(eased * 100));
 
       if (t < 1) {
