@@ -8,40 +8,21 @@ interface PortfolioLoaderProps {
 }
 
 export function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
-  const [progress, setProgress] = useState(0);
   const [isVisible, setIsVisible] = useState(true);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
     window.__lenis?.stop();
 
-    const duration = 2000; // ms for steady, uniform 2-second left-to-right fill
-    const startTime = performance.now();
-    let frameId: number;
-    let finishTimer: ReturnType<typeof setTimeout>;
-
-    const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const t = Math.min(elapsed / duration, 1);
-      setProgress(Math.round(t * 100));
-
-      if (t < 1) {
-        frameId = requestAnimationFrame(tick);
-      } else {
-        finishTimer = setTimeout(() => {
-          setIsVisible(false);
-          document.body.style.overflow = "unset";
-          window.__lenis?.start();
-          onComplete?.();
-        }, 250);
-      }
-    };
-
-    frameId = requestAnimationFrame(tick);
+    const timer = setTimeout(() => {
+      setIsVisible(false);
+      document.body.style.overflow = "unset";
+      window.__lenis?.start();
+      onComplete?.();
+    }, 2000);
 
     return () => {
-      cancelAnimationFrame(frameId);
-      clearTimeout(finishTimer);
+      clearTimeout(timer);
       document.body.style.overflow = "unset";
       window.__lenis?.start();
     };
@@ -56,7 +37,7 @@ export function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
           exit={{
             x: "100%",
             opacity: 0,
-            transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+            transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
           }}
           className="fixed inset-0 z-[100] flex items-center justify-center bg-gradient-to-br from-[#f6f9fe] via-[#ffffff] to-[#eef4ff] px-6"
           aria-label="Loading portfolio"
@@ -76,48 +57,42 @@ export function PortfolioLoader({ onComplete }: PortfolioLoaderProps) {
 
           {/* Glossy Liquid-Glass Loader Card */}
           <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.97 }}
+            initial={{ opacity: 0, y: 10, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-            className="relative w-full max-w-md rounded-[28px] border border-white/95 bg-white/80 backdrop-blur-3xl backdrop-saturate-180 p-7 sm:p-8 shadow-[0_24px_60px_-15px_rgba(0,62,156,0.12),inset_0_1.5px_2px_0_rgba(255,255,255,1)] overflow-hidden"
+            transition={{ duration: 0.3, ease: "easeOut" }}
+            className="relative w-full max-w-md rounded-[28px] border border-white/95 bg-white/80 backdrop-blur-2xl p-7 sm:p-8 shadow-[0_24px_60px_-15px_rgba(0,62,156,0.12),inset_0_1.5px_2px_0_rgba(255,255,255,1)] overflow-hidden"
           >
             {/* Top specular bevel highlight */}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-white to-transparent opacity-95" />
 
             <div className="space-y-5">
-              {/* Brand & Percentage Row */}
-              <div className="flex items-end justify-between gap-4">
-                <div className="space-y-1">
-                  <span className="block text-[10px] font-mono font-bold tracking-[0.2em] text-[#003e9c] uppercase">
-                    Portfolio
-                  </span>
-                  <h2 className="text-lg sm:text-xl font-extrabold tracking-wider text-slate-900 uppercase">
-                    MOHAMMED AFFAN
-                  </h2>
-                </div>
-
-                <span className="font-mono text-2xl sm:text-3xl font-extrabold text-[#003e9c] tabular-nums">
-                  {progress}%
+              {/* Clean Brand Header (without right-side percentage count) */}
+              <div className="space-y-1">
+                <span className="block text-[10px] font-mono font-bold tracking-[0.2em] text-[#003e9c] uppercase">
+                  Portfolio
                 </span>
+                <h2 className="text-lg sm:text-xl font-extrabold tracking-wider text-slate-900 uppercase">
+                  MOHAMMED AFFAN
+                </h2>
               </div>
 
-              {/* Left-to-Right Progress Track */}
+              {/* GPU-Accelerated Left-to-Right Progress Track (zero layout thrashing / zero lag) */}
               <div className="relative h-2.5 w-full rounded-full bg-slate-200/70 border border-white/90 overflow-hidden shadow-inner">
-                <div
-                  className="relative h-full rounded-full bg-gradient-to-r from-[#002b66] via-[#003e9c] to-[#3b82f6] shadow-[0_0_14px_rgba(0,62,156,0.35)] transition-[width] duration-75 ease-out overflow-hidden"
-                  style={{ width: `${progress}%` }}
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 1.9, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative h-full w-full origin-left rounded-full bg-gradient-to-r from-[#002b66] via-[#003e9c] to-[#3b82f6] shadow-[0_0_14px_rgba(0,62,156,0.35)] overflow-hidden will-change-transform"
                 >
                   {/* Glossy specular sweep inside the bar */}
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/35 to-transparent animate-shimmer" />
-                </div>
+                </motion.div>
               </div>
 
               {/* Subtle bottom status line */}
               <div className="flex items-center justify-between text-[11px] font-mono text-slate-500">
                 <span>Loading experience...</span>
-                <span className="text-[#003e9c] font-semibold">
-                  {progress < 100 ? "Initializing" : "Ready"}
-                </span>
+                <span className="text-[#003e9c] font-semibold">Initializing</span>
               </div>
             </div>
           </motion.div>
