@@ -8,6 +8,7 @@ import { Skills } from "@/components/skills/Skills";
 import { Projects } from "@/components/projects/Projects";
 import { Contact } from "@/components/contact/Contact";
 import { Footer } from "@/components/layout/Footer";
+import { PortfolioLoader } from "@/components/layout/PortfolioLoader";
 import { ResumeModal } from "@/components/resume/ResumeModal";
 import { InteractiveCanvasBackground } from "@/components/background/InteractiveCanvasBackground";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
@@ -39,6 +40,7 @@ export function PortfolioClient({
 
   return (
     <SmoothScrollProvider>
+      <PortfolioLoader />
       <div className="relative min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-[#003e9c]/15 selection:text-[#003e9c] font-sans antialiased overflow-x-hidden">
         {/* Interactive Light Aviation Background */}
         <InteractiveCanvasBackground />
